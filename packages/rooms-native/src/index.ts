@@ -11,3 +11,5 @@ export { Conversation } from './screens/Conversation';
 export { badgeOf, mentionCandidates, typingText } from './helpers';
 export { RoomList } from './screens/RoomList';
 export { useChatClient } from './useChat';
+export { RoomsStack, type RoomsStackParams, type RoomsStackProps } from './navigation/RoomsStack';
+export { roomTitle } from './navigation/title';
