@@ -1,5 +1,4 @@
 import { DarkTheme, DefaultTheme, NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createTranslator, pickLocale, type RoomsLocale, RoomsI18nProvider, RoomsThemeProvider, roomsApi, roomsTheme } from '@xenaxio/rooms-native';
 import { getLocales } from 'expo-localization';
 import { StatusBar } from 'expo-status-bar';
@@ -12,11 +11,8 @@ import { clientOf, useCompanies, watchCounts } from './src/companies';
 import type { Stack } from './src/navigation';
 import { badgeTotal } from './src/notify';
 import { onNotificationTap, setBadge } from './src/push';
-import { HomeScreen } from './src/screens/Home';
-import { RoomScreen } from './src/screens/Room';
+import { Home } from './src/screens/Home';
 import { SignInScreen } from './src/screens/SignIn';
-
-const Nav = createNativeStackNavigator<Stack>();
 
 /** Language and light/dark as the person chose them on the platform (rule 10), else the device's. */
 function usePreferences(origin: string | undefined, token: string | undefined) {
@@ -40,7 +36,7 @@ function usePreferences(origin: string | undefined, token: string | undefined) {
 
 export default function App() {
   const { loaded, accounts, activeId, counts, load, open } = useCompanies();
-  const account = accounts.find((a) => a.userId === activeId);
+  const account = accounts.find((a) => a.userId === activeId) ?? accounts[0];
   const prefs = usePreferences(account?.origin, account?.token);
   const system = useColorScheme();
   const dark = prefs.theme === 'dark' || (prefs.theme !== 'light' && system === 'dark');
@@ -89,14 +85,12 @@ export default function App() {
       <RoomsThemeProvider theme={theme}>
         <RoomsI18nProvider locale={locale} t={t}>
           <StatusBar style={dark ? 'light' : 'dark'} />
-          {!loaded ? null : accounts.length === 0 ? (
+          {!loaded ? null : !account ? (
             <SignInScreen />
           ) : (
             <NavigationContainer ref={nav} theme={navTheme}>
-              <Nav.Navigator>
-                <Nav.Screen name="Home" component={HomeScreen} />
-                <Nav.Screen name="Room" component={RoomScreen} />
-              </Nav.Navigator>
+              {/* A new stack per company: its rooms, not the last company's. */}
+              <Home key={account.userId} account={account} />
             </NavigationContainer>
           )}
         </RoomsI18nProvider>
