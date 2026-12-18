@@ -7,6 +7,8 @@ import { useColorScheme } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import de from './locales/de.json';
 import en from './locales/en.json';
+import ru from './locales/ru.json';
+import uk from './locales/uk.json';
 import { clientOf, useCompanies, watchCounts } from './src/companies';
 import type { Stack } from './src/navigation';
 import { badgeTotal } from './src/notify';
@@ -41,7 +43,7 @@ export default function App() {
   const system = useColorScheme();
   const dark = prefs.theme === 'dark' || (prefs.theme !== 'light' && system === 'dark');
   const locale: RoomsLocale = pickLocale([prefs.locale, ...getLocales().map((l) => l.languageTag)]);
-  const t = useMemo(() => createTranslator(locale, { de, en }), [locale]);
+  const t = useMemo(() => createTranslator(locale, { de, en, ru, uk }), [locale]);
   const theme = useMemo(() => roomsTheme(dark, { color: account?.portal?.color, text: account?.portal?.colorText }), [dark, account?.portal?.color, account?.portal?.colorText]);
   const nav = useNavigationContainerRef<Stack>();
 

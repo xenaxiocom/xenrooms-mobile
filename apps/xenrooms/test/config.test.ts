@@ -14,8 +14,9 @@ describe('app config', () => {
     expect(expo.version).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
-  it('has its own texts in German and English with the same keys', () => {
+  it('has its own texts in German, Russian and Ukrainian with the keys of English', () => {
     const keys = (o: object, p = ''): string[] => Object.entries(o).flatMap(([k, v]) => (typeof v === 'string' ? [p + k] : keys(v, `${p}${k}.`)));
-    expect(keys(require('../locales/de.json')).sort()).toEqual(keys(require('../locales/en.json')).sort());
+    const en = keys(require('../locales/en.json')).sort();
+    for (const lang of ['de', 'ru', 'uk']) expect(keys(require(`../locales/${lang}.json`)).sort()).toEqual(en);
   });
 });

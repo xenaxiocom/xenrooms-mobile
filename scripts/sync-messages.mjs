@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 // The texts of Rooms come from the web client, so the phone says what the
-// browser says. Copies the sections of lib/xenaxio/messages-{de,en}.json that
+// browser says. Copies the sections of lib/xenaxio/messages-{de,en,ru,uk}.json that
 // Rooms uses into packages/rooms-native/locales/.
 //
 //   node scripts/sync-messages.mjs [--webmail <checkout>]   copy (default ../webmail)
-//   node scripts/sync-messages.mjs --check [--webmail …]     German and English have the same
-//       keys here and in the app; with a webmail checkout, also that the copy is current.
+//   node scripts/sync-messages.mjs --check [--webmail …]     every language has the same
+//       keys as English here and in the app; with a webmail checkout, also that the copy is current.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SECTIONS = ['common', 'chat', 'rooms'];
-const LOCALES = ['de', 'en'];
+const LOCALES = ['de', 'en', 'ru', 'uk'];
 const OUT = path.join(ROOT, 'packages/rooms-native/locales');
 const APP = path.join(ROOT, 'apps/xenrooms/locales');
 
@@ -36,12 +36,16 @@ const extract = (locale) => {
 const text = (obj) => `${JSON.stringify(obj, null, 2)}\n`;
 
 const problems = [];
+const list = (k) => `${k.slice(0, 10).join(', ')}${k.length > 10 ? ' …' : ''}`;
 function sameKeys(label, dir) {
-  const [de, en] = LOCALES.map((l) => new Set(keys(read(path.join(dir, `${l}.json`)))));
-  const onlyDe = [...de].filter((k) => !en.has(k));
-  const onlyEn = [...en].filter((k) => !de.has(k));
-  if (onlyDe.length) problems.push(`${label}: only in German: ${onlyDe.slice(0, 10).join(', ')}${onlyDe.length > 10 ? ' …' : ''}`);
-  if (onlyEn.length) problems.push(`${label}: only in English: ${onlyEn.slice(0, 10).join(', ')}${onlyEn.length > 10 ? ' …' : ''}`);
+  const en = new Set(keys(read(path.join(dir, 'en.json'))));
+  for (const locale of LOCALES.filter((l) => l !== 'en')) {
+    const own = new Set(keys(read(path.join(dir, `${locale}.json`))));
+    const onlyOwn = [...own].filter((k) => !en.has(k));
+    const onlyEn = [...en].filter((k) => !own.has(k));
+    if (onlyOwn.length) problems.push(`${label}: only in ${locale}: ${list(onlyOwn)}`);
+    if (onlyEn.length) problems.push(`${label}: missing in ${locale}: ${list(onlyEn)}`);
+  }
 }
 
 const haveWebmail = LOCALES.every((l) => existsSync(source(l)));
@@ -59,7 +63,7 @@ if (!check) {
       }
     }
   } else {
-    console.log(`No web client at ${webmail}: compared German and English only.`);
+    console.log(`No web client at ${webmail}: compared the languages with English only.`);
   }
   if (problems.length) {
     console.error(problems.join('\n'));
