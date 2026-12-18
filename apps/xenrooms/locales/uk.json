@@ -1,0 +1,22 @@
+{
+  "app": {
+    "name": "XenRooms",
+    "tagline": "Чат ваших компаній",
+    "sign_in": "Увійти через Xenaxio",
+    "own_address": "Власна адреса",
+    "address_label": "Адреса вашого Xenaxio",
+    "address_invalid": "Вкажіть адресу з https, наприклад chat.company.com.",
+    "sign_in_failed": "Не вдалося увійти. Спробуйте ще раз.",
+    "sign_in_denied": "Вхід скасовано.",
+    "companies": "Компанії",
+    "add_company": "Додати компанію",
+    "move_up": "Перемістити вгору",
+    "move_down": "Перемістити вниз",
+    "sign_out": "Вийти",
+    "sign_out_title": "Вийти?",
+    "sign_out_text": "На цьому телефоні буде виконано вихід із {company}. Інші компанії залишаться підключеними.",
+    "cancel": "Скасувати",
+    "open_companies": "Відкрити компанії",
+    "unread": "Непрочитаних: {count}"
+  }
+}
