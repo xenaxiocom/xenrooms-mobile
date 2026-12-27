@@ -3,6 +3,7 @@
 // while the conversation is on screen. Threads, files and voice come with R2.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Image, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { AppNoteRow } from '../components/AppNoteRow';
 import { MessageActions } from '../components/MessageActions';
 import type { RoomsHost } from '../host';
 import { useRoomsI18n } from '../i18n/context';
@@ -10,7 +11,8 @@ import { mediaSource } from '../matrix/api';
 import type { ChatClient, Message } from '../matrix/client';
 import { type Mention, textContent } from '../matrix/format';
 import { mentionCandidates, typingText } from '../helpers';
-import { suggestionAt, timelineRows, type TimelineRow } from '../matrix/view';
+import { notesFor, type NoteRow, withNotes } from '../matrix/notes';
+import { suggestionAt, timelineRows } from '../matrix/view';
 import { useRoomsTheme } from '../theme-context';
 import { useChatClient } from '../useChat';
 
@@ -42,7 +44,8 @@ export function Conversation({ client, host, roomId, active = true }: Conversati
     void version;
     if (!room) return [];
     const messages = room.timeline.filter((m) => m.type === 'm.room.message');
-    return timelineRows(messages, { readUpTo: room.readUpTo, me: client.userId, hasUnread: client.isUnread(room) }).reverse();
+    const list = timelineRows(messages, { readUpTo: room.readUpTo, me: client.userId, hasUnread: client.isUnread(room) });
+    return withNotes(list, notesFor(room, Date.now())).reverse();
   }, [client, room, version]);
 
   // The newest message on screen is read.
@@ -103,7 +106,7 @@ export function Conversation({ client, host, roomId, active = true }: Conversati
     );
   };
 
-  const renderRow = ({ item }: { item: TimelineRow }) => {
+  const renderRow = ({ item }: { item: NoteRow }) => {
     if (item.kind === 'day') return <Text style={[styles.day, { color: theme.mutedForeground }]}>{day(item.day)}</Text>;
     if (item.kind === 'new')
       return (
@@ -112,6 +115,7 @@ export function Conversation({ client, host, roomId, active = true }: Conversati
           <Text style={[styles.newText, { color: theme.destructive }]}>{t('chat.new_line')}</Text>
         </View>
       );
+    if (item.kind === 'note') return <AppNoteRow note={item.note} author={client.displayName(item.note.sender, room)} time={time(item.note.ts)} onDismiss={() => client.dismissNote(roomId, item.note.id)} />;
     const m = item.message;
     const reactions = Object.entries(m.reactions).filter(([, who]) => who.length > 0);
     return (

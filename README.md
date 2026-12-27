@@ -9,7 +9,7 @@ Native 0.81), open source under the AGPL-3.0 with a permission for app stores
 Status: **R1, companies and chat**:
 - **Sign-in.** One sign-in in the phone's browser brings every company the person is signed in to on xenrooms.app; "+" adds more.
 - **Companies.** The rail lists them with the others' unread counts; switching needs no new sign-in. The order is kept on the platform.
-- **Chat.** Channels and direct messages in the web client's sections. In a conversation you can send, edit and delete, react, @mention, and messages are marked read.
+- **Chat.** Channels and direct messages in the web client's sections. In a conversation you can send, edit and delete, react, @mention, and messages are marked read. A message an app shows to one person only stands in the conversation with "Only visible to you".
 - **Notifications.** Push is set up per company; a tap opens the company and the room.
 
 Threads, files, voice and calls come with R2 and R3 (the platform's plan, step 152).
